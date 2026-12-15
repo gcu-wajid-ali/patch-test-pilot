@@ -11,7 +11,7 @@ export type LlmProposal = z.infer<typeof ProposalSchema>;
 export function getGroqConfig() {
   return {
     apiKey: process.env.GROQ_API_KEY?.trim() ?? '',
-    model: process.env.GROQ_MODEL?.trim() || 'llama-3.1-8b-instant',
+    model: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-20b',
     url: 'https://api.groq.com/openai/v1/chat/completions',
   };
 }

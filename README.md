@@ -2,7 +2,7 @@
 
 AI **test-fix** assistant: paste a Vitest/Jest failure + source, get a **unified diff**.
 
-Uses the **Groq** free API (`llama-3.1-8b-instant`) when `GROQ_API_KEY` is set. Falls back to deterministic fixtures for CI / offline demos. Proposals stay suggest-only for your repo; **Apply & re-run** applies the diff in a temp sandbox and executes the fixture check.
+Uses the **Groq** free API (`openai/gpt-oss-20b`) when `GROQ_API_KEY` is set. Falls back to deterministic fixtures for CI / offline demos. Proposals stay suggest-only for your repo; **Apply & re-run** applies the diff in a temp sandbox and executes the fixture check.
 
 **Stack:** TypeScript · React · Vite · Express · Groq · Zod · GitHub Actions
 

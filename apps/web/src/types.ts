@@ -26,6 +26,7 @@ export interface PatchProposal {
   explanation: string;
   steps: TraceStep[];
   durationMs: number;
+  fileName?: string;
   verification?: VerifyResult;
   fixtureId?: string;
 }

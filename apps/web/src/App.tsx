@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { EvalSummary, FixtureItem, PatchProposal } from './types';
+import type { FixtureItem, PatchProposal } from './types';
 
 const apiBase = import.meta.env.VITE_API_URL ?? '/api';
 
@@ -49,7 +49,6 @@ export function App() {
   const [fileName, setFileName] = useState('source.ts');
   const [fixtures, setFixtures] = useState<FixtureItem[]>([]);
   const [proposal, setProposal] = useState<PatchProposal | null>(null);
-  const [evalSummary, setEvalSummary] = useState<EvalSummary | null>(null);
   const [groqConfigured, setGroqConfigured] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,19 +86,6 @@ export function App() {
     }
   }
 
-  async function onEval() {
-    setBusy(true);
-    setError(null);
-    try {
-      const summary = await postJson<EvalSummary>('/v1/eval');
-      setEvalSummary(summary);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function onVerify() {
     if (!proposal?.id) return;
     setBusy(true);
@@ -107,6 +93,16 @@ export function App() {
     try {
       const next = await postJson<PatchProposal>(`/v1/patches/${proposal.id}/verify`);
       setProposal(next);
+      if (next.verification?.patchedSource != null) {
+        setSource(next.verification.patchedSource);
+      }
+      if (next.verification) {
+        const label = fileName || next.fileName || 'source.ts';
+        const header = next.verification.passed
+          ? `PASS ${label}`
+          : `FAIL ${label} (after patch)`;
+        setFailureLog(`${header}\n\n${next.verification.detail}`.trim());
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -171,9 +167,6 @@ export function App() {
               <button type="submit" disabled={busy}>
                 {busy ? 'Proposing…' : 'Propose patch'}
               </button>
-              <button type="button" className="secondary" onClick={onEval} disabled={busy}>
-                Run golden eval
-              </button>
             </div>
           </form>
           {error ? <p className="error">{error}</p> : null}
@@ -231,22 +224,6 @@ export function App() {
           )}
         </section>
 
-        {evalSummary ? (
-          <section className="panel eval">
-            <h2>Golden eval</h2>
-            <p className="meta">
-              {evalSummary.passed}/{evalSummary.total} passed · score{' '}
-              {(evalSummary.score * 100).toFixed(0)}%
-            </p>
-            <ul>
-              {evalSummary.results.map((result) => (
-                <li key={result.taskId} className={result.passed ? 'pass' : 'fail'}>
-                  <strong>{result.passed ? 'PASS' : 'FAIL'}</strong> {result.taskId}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
       </main>
     </div>
   );
