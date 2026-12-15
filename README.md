@@ -10,6 +10,8 @@ Distinct from [AskHWU](https://github.com/gcu-wajid-ali/RAG-Chatbot), [Agent Ben
 
 Built as original portfolio work — **not affiliated with any employer**.
 
+![Patch Test Pilot UI — propose a unified diff, then Apply & re-run in a sandbox](docs/ui-demo.png)
+
 ## Requirements
 
 - Node.js **20+**
