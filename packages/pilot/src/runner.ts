@@ -147,6 +147,7 @@ export async function proposePatch(options: ProposePatchOptions): Promise<PatchP
         fileName,
         createdAt: new Date(startedAt).toISOString(),
         durationMs: Date.now() - startedAt,
+        fixtureId: fixture.id,
       };
     }
 
@@ -164,6 +165,7 @@ export async function proposePatch(options: ProposePatchOptions): Promise<PatchP
         }),
       );
       steps.push(step('answer', 'Return Groq diff', Date.now(), { detail: diff.slice(0, 240) }));
+      const matched = matchFixture(options.failureLog, options.source);
       return {
         id,
         status: 'ok',
@@ -178,6 +180,7 @@ export async function proposePatch(options: ProposePatchOptions): Promise<PatchP
         fileName,
         createdAt: new Date(startedAt).toISOString(),
         durationMs: Date.now() - startedAt,
+        fixtureId: matched?.id,
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -209,6 +212,7 @@ export async function proposePatch(options: ProposePatchOptions): Promise<PatchP
           fileName,
           createdAt: new Date(startedAt).toISOString(),
           durationMs: Date.now() - startedAt,
+          fixtureId: fixture.id,
         };
       }
       steps.push(step('error', 'Groq failed', llmStarted, { detail: message, ok: false }));

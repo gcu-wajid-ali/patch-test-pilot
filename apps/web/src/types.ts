@@ -7,6 +7,15 @@ export interface TraceStep {
   ok: boolean;
 }
 
+export interface VerifyResult {
+  passed: boolean;
+  applied: boolean;
+  detail: string;
+  durationMs: number;
+  patchedSource?: string;
+  exitCode?: number;
+}
+
 export interface PatchProposal {
   id: string;
   status: 'ok' | 'error' | 'refused';
@@ -17,6 +26,8 @@ export interface PatchProposal {
   explanation: string;
   steps: TraceStep[];
   durationMs: number;
+  verification?: VerifyResult;
+  fixtureId?: string;
 }
 
 export interface FixtureItem {

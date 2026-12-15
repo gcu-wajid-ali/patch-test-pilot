@@ -10,6 +10,8 @@ export interface FixtureCase {
   expectedDiff: string;
   explanation: string;
   fingerprint: string;
+  checkPath?: string;
+  root: string;
 }
 
 function fixturesRoot(): string {
@@ -36,6 +38,7 @@ export function loadFixture(id: string): FixtureCase {
   const source = readFileSync(join(root, 'source.ts'), 'utf8');
   const expectedDiff = readFileSync(join(root, 'expected.diff'), 'utf8');
   const explanation = readFileSync(join(root, 'explanation.md'), 'utf8').trim();
+  const checkPath = join(root, 'check.ts');
   return {
     id,
     source,
@@ -43,6 +46,8 @@ export function loadFixture(id: string): FixtureCase {
     expectedDiff,
     explanation,
     fingerprint: fingerprintLog(failureLog),
+    checkPath: existsSync(checkPath) ? checkPath : undefined,
+    root,
   };
 }
 

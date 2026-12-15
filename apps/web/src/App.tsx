@@ -100,14 +100,28 @@ export function App() {
     }
   }
 
+  async function onVerify() {
+    if (!proposal?.id) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const next = await postJson<PatchProposal>(`/v1/patches/${proposal.id}/verify`);
+      setProposal(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="page">
       <header className="hero">
         <p className="brand">Patch Test Pilot</p>
         <h1>Failing test in. Unified diff out.</h1>
         <p className="lede">
-          Paste a Vitest/Jest failure and the source under test. Groq proposes a minimal patch — or
-          fixtures run offline for CI.
+          Paste a Vitest/Jest failure and the source under test. Groq proposes a minimal patch — then
+          apply it in a temp sandbox and re-run the check. Fixtures work offline for CI.
         </p>
         <p className={`badge ${groqConfigured ? 'ok' : 'warn'}`}>
           {groqConfigured ? 'Groq ready' : 'Heuristic only (set GROQ_API_KEY)'}
@@ -183,6 +197,24 @@ export function App() {
               <p className="explanation">{proposal.explanation}</p>
               <h3>Diff</h3>
               <DiffView diff={proposal.diff} />
+              {proposal.status === 'ok' && proposal.diff.trim() ? (
+                <div className="verify-row">
+                  <button type="button" className="secondary" onClick={onVerify} disabled={busy}>
+                    {busy ? 'Verifying…' : 'Apply & re-run'}
+                  </button>
+                  {proposal.verification ? (
+                    <span
+                      className={`verify-badge ${proposal.verification.passed ? 'ok' : 'fail'}`}
+                    >
+                      {proposal.verification.passed ? 'Sandbox PASS' : 'Sandbox FAIL'} ·{' '}
+                      {proposal.verification.durationMs} ms
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+              {proposal.verification?.detail ? (
+                <pre className="verify-detail">{proposal.verification.detail}</pre>
+              ) : null}
               <h3>Trace</h3>
               <ol className="steps">
                 {proposal.steps.map((step) => (

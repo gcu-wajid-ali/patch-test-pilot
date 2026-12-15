@@ -56,6 +56,11 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .eval ul { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
 .eval .pass { color: var(--ok); }
 .eval .fail { color: var(--danger); }
+.verify-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0.85rem 0 0.4rem; }
+.verify-badge { font-family: "IBM Plex Mono", monospace; font-size: 0.82rem; padding: 0.35rem 0.7rem; border-radius: 999px; }
+.verify-badge.ok { background: rgba(22, 101, 52, 0.12); color: var(--ok); }
+.verify-badge.fail { background: rgba(155, 44, 44, 0.1); color: var(--danger); }
+.verify-detail { margin: 0.4rem 0 1rem; padding: 0.85rem 1rem; overflow: auto; background: #faf7f2; border: 1px solid var(--line); border-radius: 12px; font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; white-space: pre-wrap; color: var(--muted); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (min-width: 900px) {
   .layout { grid-template-columns: 1.05fr 0.95fr; }

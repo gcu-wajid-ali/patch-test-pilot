@@ -2,7 +2,7 @@
 
 AI **test-fix** assistant: paste a Vitest/Jest failure + source, get a **unified diff**.
 
-Uses the **Groq** free API (`llama-3.1-8b-instant`) when `GROQ_API_KEY` is set. Falls back to deterministic fixtures for CI / offline demos. Suggest-only — it never writes files.
+Uses the **Groq** free API (`llama-3.1-8b-instant`) when `GROQ_API_KEY` is set. Falls back to deterministic fixtures for CI / offline demos. Proposals stay suggest-only for your repo; **Apply & re-run** applies the diff in a temp sandbox and executes the fixture check.
 
 **Stack:** TypeScript · React · Vite · Express · Groq · Zod · GitHub Actions
 
@@ -58,6 +58,7 @@ Source with an off-by-one bug → proposal returns a unified diff removing `+ 1`
 | --- | --- |
 | `@patch-test-pilot/parse` | Parse expected/received from failure logs |
 | `@patch-test-pilot/pilot` | Groq client + heuristic fixtures |
+| `@patch-test-pilot/verify` | Apply unified diffs + sandbox re-run |
 | `@patch-test-pilot/graders` | Diff graders for golden evals |
 | `@patch-test-pilot/api` | Express API |
 | `@patch-test-pilot/web` | Diff preview UI |
