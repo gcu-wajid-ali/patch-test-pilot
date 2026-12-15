@@ -1,0 +1,8 @@
+[
+  { "id": "sum-off-by-one", "fixture": "sum-off-by-one" },
+  { "id": "string-trim", "fixture": "string-trim" },
+  { "id": "null-guard", "fixture": "null-guard" },
+  { "id": "array-length", "fixture": "array-length" },
+  { "id": "async-value", "fixture": "async-value" },
+  { "id": "refuse-prose", "fixture": "refuse-prose", "expectRefusal": true }
+]

@@ -1,0 +1,19 @@
+{
+  "name": "patch-test-pilot",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI test-fix assistant — paste a Vitest/Jest failure + source, get a unified diff via Groq · TypeScript, Express, React, Zod, CI evals",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build": "npm run build -w @patch-test-pilot/shared && npm run build -w @patch-test-pilot/parse && npm run build -w @patch-test-pilot/pilot && npm run build -w @patch-test-pilot/graders && npm run build -w @patch-test-pilot/api && npm run build -w @patch-test-pilot/web",
+    "test": "npm run test -w @patch-test-pilot/parse && npm run test -w @patch-test-pilot/pilot && npm run test -w @patch-test-pilot/graders",
+    "typecheck": "npm run typecheck -w @patch-test-pilot/shared && npm run typecheck -w @patch-test-pilot/parse && npm run typecheck -w @patch-test-pilot/pilot && npm run typecheck -w @patch-test-pilot/graders && npm run typecheck -w @patch-test-pilot/api",
+    "eval": "npm run build && node ./scripts/run-eval.mjs",
+    "dev:api": "npm run dev -w @patch-test-pilot/api",
+    "dev:web": "npm run dev -w @patch-test-pilot/web",
+    "start": "npm run start -w @patch-test-pilot/api"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "author": "Wajid Ali"
+}

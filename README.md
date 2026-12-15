@@ -1,0 +1,77 @@
+# Patch Test Pilot
+
+AI **test-fix** assistant: paste a Vitest/Jest failure + source, get a **unified diff**.
+
+Uses the **Groq** free API (`llama-3.1-8b-instant`) when `GROQ_API_KEY` is set. Falls back to deterministic fixtures for CI / offline demos. Suggest-only — it never writes files.
+
+**Stack:** TypeScript · React · Vite · Express · Groq · Zod · GitHub Actions
+
+Distinct from [AskHWU](https://github.com/gcu-wajid-ali/RAG-Chatbot), [Agent Bench](https://github.com/gcu-wajid-ali/agent-bench), and [Voice AI](https://github.com/gcu-wajid-ali/voice-ai) (those use local Ollama).
+
+Built as original portfolio work — **not affiliated with any employer**.
+
+## Requirements
+
+- Node.js **20+**
+- Free Groq API key from [console.groq.com/keys](https://console.groq.com/keys) (optional for fixture demos)
+
+Local path: `/Users/wajidali/Projects/patch-test-pilot`
+
+## Quick start
+
+```bash
+cd /Users/wajidali/Projects/patch-test-pilot
+cp .env.example .env
+# paste GROQ_API_KEY=...
+
+npm install
+npm run build
+npm test
+npm run eval
+
+# terminal 1
+npm run dev:api    # http://localhost:8790
+
+# terminal 2
+npm run dev:web    # http://localhost:5175
+```
+
+Health shows whether Groq is configured: [http://localhost:8790/health](http://localhost:8790/health)
+
+No Ollama. No Docker.
+
+## Example
+
+Failure:
+
+```text
+AssertionError: expected 3 to be 2
+Expected: 2
+Received: 3
+```
+
+Source with an off-by-one bug → proposal returns a unified diff removing `+ 1`.
+
+## Packages
+
+| Package | Role |
+| --- | --- |
+| `@patch-test-pilot/parse` | Parse expected/received from failure logs |
+| `@patch-test-pilot/pilot` | Groq client + heuristic fixtures |
+| `@patch-test-pilot/graders` | Diff graders for golden evals |
+| `@patch-test-pilot/api` | Express API |
+| `@patch-test-pilot/web` | Diff preview UI |
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Build all packages |
+| `npm test` | Unit tests |
+| `npm run eval` | Golden fixture evals (heuristic) |
+| `npm run dev:api` | API on `:8790` |
+| `npm run dev:web` | UI on `:5175` |
+
+## License
+
+MIT © Wajid Ali
