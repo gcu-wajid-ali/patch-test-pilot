@@ -8,3 +8,5 @@ coverage
 apps/web/dist
 .turbo
 .cache
+
+!fixtures/**/failure.log

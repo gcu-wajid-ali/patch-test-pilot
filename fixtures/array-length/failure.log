@@ -1,0 +1,4 @@
+FAIL  unique.test.ts > uniqueCount counts distinct values
+AssertionError: expected 3 to be 2
+Expected: 2
+Received: 3

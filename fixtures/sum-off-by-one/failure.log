@@ -1,0 +1,5 @@
+FAIL  sum.test.ts > sum adds two numbers
+AssertionError: expected 3 to be 2
+Expected: 2
+Received: 3
+ ❯ sum.test.ts:6:24

@@ -1,0 +1,4 @@
+FAIL  normalize.test.ts > normalizeName trims and lowercases
+AssertionError: expected ' ADA ' to be 'ada'
+Expected: "ada"
+Received: " ADA "

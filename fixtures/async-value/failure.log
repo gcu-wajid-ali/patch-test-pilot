@@ -1,0 +1,4 @@
+FAIL  status.test.ts > fetchStatus resolves ready
+AssertionError: expected 'pending' to be 'ready'
+Expected: "ready"
+Received: "pending"
