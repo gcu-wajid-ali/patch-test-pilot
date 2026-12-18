@@ -1,6 +1,7 @@
 /**
  * Apply a single-file unified diff to a source string.
- * Supports the simple hunks used by Patch Test Pilot fixtures / Groq output.
+ * Supports the simple hunks used by Patch Test Pilot fixtures / Groq output,
+ * including bare `@@` headers (no line numbers) that models often emit.
  */
 export function applyUnifiedDiff(original: string, diffText: string): string {
   const originalLines = original.replace(/\r\n/g, '\n').split('\n');
@@ -10,7 +11,8 @@ export function applyUnifiedDiff(original: string, diffText: string): string {
   }
 
   const diffLines = diffText.replace(/\r\n/g, '\n').split('\n');
-  const hunkHeader = /^@@\s+-(\d+)(?:,(\d+))?\s+\+(\d+)(?:,(\d+))?\s+@@/;
+  // Full: @@ -1,3 +1,3 @@  |  Bare (Groq): @@
+  const hunkHeader = /^@@(?:\s+-(\d+)(?:,(\d+))?\s+\+(\d+)(?:,(\d+))?\s+@@)?\s*$/;
 
   const result: string[] = [];
   let sourceIndex = 0; // 0-based index into originalLines
@@ -28,19 +30,34 @@ export function applyUnifiedDiff(original: string, diffText: string): string {
       throw new Error(`Invalid hunk header: ${line}`);
     }
 
-    const oldStart = Number(match[1]) - 1; // 0-based
-    // Copy unchanged lines before this hunk
-    while (sourceIndex < oldStart) {
+    const hasLineNumbers = match[1] !== undefined;
+    const oldStart = hasLineNumbers ? Number(match[1]) - 1 : -1;
+
+    // Collect hunk body first so bare `@@` can locate context in the file.
+    i += 1;
+    const body: string[] = [];
+    while (i < diffLines.length) {
+      const hunkLine = diffLines[i] ?? '';
+      if (hunkLine.startsWith('@@')) break;
+      body.push(hunkLine);
+      i += 1;
+    }
+
+    let hunkStart = oldStart;
+    if (!hasLineNumbers) {
+      hunkStart = locateBareHunk(originalLines, body, sourceIndex);
+      if (hunkStart < 0) {
+        throw new Error('Could not locate bare @@ hunk in source');
+      }
+    }
+
+    while (sourceIndex < hunkStart) {
       result.push(originalLines[sourceIndex] ?? '');
       sourceIndex += 1;
     }
 
-    i += 1;
-    while (i < diffLines.length) {
-      const hunkLine = diffLines[i] ?? '';
-      if (hunkLine.startsWith('@@')) break;
+    for (const hunkLine of body) {
       if (hunkLine.startsWith('\\')) {
-        i += 1;
         continue;
       }
 
@@ -50,7 +67,6 @@ export function applyUnifiedDiff(original: string, diffText: string): string {
       if (tag === ' ' || tag === undefined) {
         const expected = originalLines[sourceIndex] ?? '';
         if (tag === ' ' && expected !== content) {
-          // tolerate whitespace-only drift on context lines by preferring original
           result.push(expected);
         } else {
           result.push(tag === ' ' ? content : expected);
@@ -65,7 +81,6 @@ export function applyUnifiedDiff(original: string, diffText: string): string {
       } else {
         throw new Error(`Unsupported diff line: ${hunkLine}`);
       }
-      i += 1;
     }
   }
 
@@ -75,4 +90,31 @@ export function applyUnifiedDiff(original: string, diffText: string): string {
   }
 
   return result.join('\n') + (original.endsWith('\n') ? '\n' : '');
+}
+
+/** Find where a bare @@ hunk's context/deletes start in the original source. */
+function locateBareHunk(originalLines: string[], body: string[], fromIndex: number): number {
+  const anchors = body
+    .filter((line) => line.startsWith(' ') || line.startsWith('-'))
+    .map((line) => line.slice(1));
+
+  if (anchors.length === 0) {
+    return fromIndex;
+  }
+
+  for (let start = fromIndex; start <= originalLines.length - anchors.length; start += 1) {
+    let ok = true;
+    for (let j = 0; j < anchors.length; j += 1) {
+      if ((originalLines[start + j] ?? '') !== anchors[j]) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return start;
+  }
+
+  // Fallback: match on the first delete/context line alone.
+  const first = anchors[0] ?? '';
+  const idx = originalLines.indexOf(first, fromIndex);
+  return idx;
 }
