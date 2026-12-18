@@ -10,7 +10,7 @@ Distinct from [AskHWU](https://github.com/gcu-wajid-ali/RAG-Chatbot), [Agent Ben
 
 Built as original portfolio work — **not affiliated with any employer**.
 
-![Patch Test Pilot UI — propose a unified diff, then Apply & re-run in a sandbox](docs/ui-demo.png)
+![Apply & re-run — Sandbox PASS after verifying a Groq diff](docs/apply-rerun-ui.png)
 
 ## How Apply & re-run works
 
@@ -21,8 +21,6 @@ Proposals are **suggest-only** — nothing is written to your working tree. **Ap
 1. **Propose patch** — Groq (`openai/gpt-oss-20b`) or a deterministic fixture returns a unified diff.
 2. **Review** — inspect the diff and explanation in the UI (still suggest-only).
 3. **Apply & re-run** — sandbox apply + fixture check → **Sandbox PASS** or **Sandbox FAIL**, and the UI refreshes the applied source / failure detail from the verify result.
-
-![Apply & re-run — Sandbox PASS after verifying a Groq diff](docs/apply-rerun-ui.png)
 
 ## Requirements
 
